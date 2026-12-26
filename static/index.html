@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РУЗ · Расписание ОмГТУ — парсер</title>
+<link rel="stylesheet" href="styles.css?v=11">
+<script>
+  /* Тема до отрисовки страницы, без мигания: сохранённая, иначе как в системе */
+  (function () {
+    var t = localStorage.getItem("theme") ||
+      (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">РУЗ</div>
+      <div>
+        <div class="brand-title">Расписание ОмГТУ</div>
+        <div class="brand-sub">парсер · все пары преподавателя с 1 сентября</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="btn btn-ghost" type="button" title="Сменить тему">🌙 Тёмная</button>
+      <a class="source-link" href="https://rasp.omgtu.ru/ruz/main" target="_blank" rel="noopener">Официальный сайт ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ===== Панель поиска ===== -->
+  <section class="panel search-panel">
+    <div class="search-grid">
+      <div class="field field-grow">
+        <label for="lecturer-input">Преподаватель</label>
+        <div class="autocomplete">
+          <input id="lecturer-input" type="text" autocomplete="off"
+                 placeholder="Начните вводить фамилию, например: Калашникова">
+          <ul id="suggestions" class="suggestions hidden"></ul>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="date-from">С даты</label>
+        <input id="date-from" type="date">
+      </div>
+
+      <div class="field">
+        <label for="date-to">По дату</label>
+        <input id="date-to" type="date">
+      </div>
+
+      <div class="field field-btn">
+        <label>&nbsp;</label>
+        <button id="load-btn" class="btn btn-primary" disabled>Показать расписание</button>
+      </div>
+    </div>
+    <div id="search-hint" class="hint">Выберите преподавателя из списка, чтобы загрузить его пары.</div>
+  </section>
+
+  <!-- ===== Карточка преподавателя ===== -->
+  <section id="lecturer-card" class="panel lecturer-card hidden">
+    <div class="lecturer-head">
+      <div id="lecturer-avatar" class="avatar">?</div>
+      <div class="lecturer-main">
+        <div id="lecturer-name" class="lecturer-name">—</div>
+        <div id="lecturer-dept" class="lecturer-dept">—</div>
+        <div id="lecturer-meta" class="lecturer-meta"></div>
+      </div>
+      <div class="lecturer-actions">
+        <button id="export-json" class="btn btn-ghost" title="Скачать расписание в JSON">JSON ↓</button>
+        <button id="export-csv" class="btn btn-ghost" title="Скачать расписание в CSV">CSV ↓</button>
+      </div>
+    </div>
+    <div id="lecturer-stats" class="stats"></div>
+  </section>
+
+  <!-- ===== Фильтры ===== -->
+  <section id="filters" class="panel filters hidden">
+    <div class="filters-row">
+      <span class="filters-label">Тип занятия:</span>
+      <div id="kind-filters" class="chips"></div>
+    </div>
+    <div class="filters-row">
+      <span class="filters-label">Мои группы:</span>
+      <div id="group-chips" class="chips"></div>
+      <label class="check"><input id="mine-only" type="checkbox"> Только мои группы</label>
+    </div>
+    <div class="filters-row">
+      <input id="text-filter" type="text" placeholder="Поиск по дисциплине или аудитории…">
+      <label class="check"><input id="future-only" type="checkbox"> Только будущие пары</label>
+      <span class="spacer"></span>
+      <button id="expand-all" class="btn btn-ghost">Развернуть недели</button>
+      <button id="collapse-all" class="btn btn-ghost">Свернуть недели</button>
+    </div>
+  </section>
+
+  <!-- ===== Расписание ===== -->
+  <div id="data-bar" class="data-bar hidden">
+    <span id="data-time" class="data-time"></span>
+    <span id="data-warn" class="data-warn hidden"></span>
+    <button id="refresh-btn" class="btn btn-ghost" type="button" title="Сбросить кэш и загрузить расписание заново">⟳ Обновить</button>
+  </div>
+
+  <section id="schedule" class="schedule"></section>
+
+  <div id="status" class="status hidden"></div>
+
+  <footer class="footer">
+    Данные: <a href="https://rasp.omgtu.ru/ruz/main" target="_blank" rel="noopener">rasp.omgtu.ru</a> ·
+    Учебный проект, не является официальным сайтом ОмГТУ.
+  </footer>
+</main>
+
+<script src="app.js?v=9"></script>
+</body>
+</html>
